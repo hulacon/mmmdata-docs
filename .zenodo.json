@@ -1,0 +1,21 @@
+{
+  "title": "MMMData: Multi-Modal Memory Dataset documentation",
+  "upload_type": "publication",
+  "publication_type": "technicalnote",
+  "description": "<p>Study design, acquisition, task, stimulus and data-organization documentation for the Multi-Modal Memory Dataset (MMMData), a densely sampled within-subject fMRI study of memory (about 30 sessions per participant) organized as a BIDS dataset.</p><p>This archive holds the Markdown source. The rendered documentation is at <a href=\"https://hulacon.github.io/mmmdata/\">https://hulacon.github.io/mmmdata/</a>.</p>",
+  "creators": [
+    {"name": "Chhabra, Isha", "affiliation": "University of Oregon"},
+    {"name": "Zou, Futing", "affiliation": "Brown University"},
+    {"name": "Nastase, Sam", "affiliation": "University of Southern California"},
+    {"name": "Baldassano, Christopher", "affiliation": "Columbia University"},
+    {"name": "Chen, Janice", "affiliation": "Johns Hopkins University"},
+    {"name": "Hutchinson, J. Benjamin", "affiliation": "University of Oregon", "orcid": "0000-0003-2253-6204"}
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": ["fMRI", "memory", "BIDS", "dense sampling", "naturalistic stimuli"],
+  "related_identifiers": [
+    {"identifier": "https://hulacon.github.io/mmmdata/", "relation": "isVariantFormOf", "scheme": "url"},
+    {"identifier": "https://github.com/hulacon/mmmdata-docs", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}

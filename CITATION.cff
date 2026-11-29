@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: >-
+  If you cite this documentation, please use the archived version DOI
+  from Zenodo for the release you read.
+title: "MMMData: Multi-Modal Memory Dataset documentation"
+abstract: >-
+  Study design, acquisition, task, stimulus and data-organization
+  documentation for the Multi-Modal Memory Dataset (MMMData), a densely
+  sampled within-subject fMRI study of memory (about 30 sessions per
+  participant) organized as a BIDS dataset.
+authors:
+  - given-names: Isha
+    family-names: Chhabra
+    affiliation: University of Oregon
+  - given-names: Futing
+    family-names: Zou
+    affiliation: Brown University
+  - given-names: Sam
+    family-names: Nastase
+    affiliation: University of Southern California
+  - given-names: Christopher
+    family-names: Baldassano
+    affiliation: Columbia University
+  - given-names: Janice
+    family-names: Chen
+    affiliation: Johns Hopkins University
+  - given-names: J. Benjamin
+    family-names: Hutchinson
+    affiliation: University of Oregon
+    orcid: "https://orcid.org/0000-0003-2253-6204"
+url: "https://hulacon.github.io/mmmdata/"
+repository-code: "https://github.com/hulacon/mmmdata-docs"
+license: CC-BY-4.0
+keywords:
+  - fMRI
+  - memory
+  - BIDS
+  - dense sampling
+  - naturalistic stimuli
