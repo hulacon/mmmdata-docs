@@ -1,5 +1,7 @@
 # MMMData Shared Documentation
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24658145.svg)](https://doi.org/10.5281/zenodo.24658145)
+
 > **These docs are best viewed at [hulacon.github.io/mmmdata](https://hulacon.github.io/mmmdata/).**
 > This repo contains the source markdown files only; the rendered, navigable version lives at the link above.
 
