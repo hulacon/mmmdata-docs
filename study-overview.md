@@ -33,8 +33,9 @@ sub-01 and sub-02 are pilots (DICOMs in `mmmsourcedata/archive/pilot/` only)
 and are not BIDSified. sub-08 was enrolled but is not part of the dataset.
 Query the catalog for coverage.
 
-Full demographics (including education, race, sleep, medication history) are
-recorded in `participants.tsv`. Questionnaire data (VVIQ, final debriefing)
+Demographics (including education, race and sleep) are in `participants.tsv`,
+and per-session ratings (sleep, mood, stress and others) are in each subject's
+`sub-##_sessions.tsv`. Questionnaire data (VVIQ, final debriefing)
 are in `phenotype/`.
 
 Which subjects and sessions exist, and what each pipeline has processed, is

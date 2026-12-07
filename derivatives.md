@@ -7,33 +7,20 @@ nav_order: 3
 
 # Derivatives & Preprocessing
 
-The derivative trees the project uses, and what each one holds. Which
-subjects and sessions a tree covers, and at what pipeline version, is
-recorded in the data catalog (`inventory/catalog.duckdb`, `datasets` table)
-and in each tree's own `dataset_description.json`.
+The derivative trees in the dataset, and what each one holds. Each tree's
+`dataset_description.json` records the pipeline and version. For which subjects
+and sessions a tree covers, look in the tree or index the dataset
+([Data Organization](data-organization.md#catalog-the-way-to-ask-what-exists)).
 
 ```
 derivatives/
 ├── fmriprep/               # fMRIPrep preprocessed data
 ├── mriqc/                  # MRIQC quality metrics and HTML reports
-├── qsiprep/                # QSIPrep diffusion preprocessing
-├── atlases/                # Group-level reference atlases in template space
-├── functional_rois/        # Subject-specific functionally defined ROIs
-├── hippunfold/             # HippUnfold 1.x hippocampal unfolding (whole-brain T2w)
-├── hippunfold_oblcor/      # HippUnfold 1.x on the oblique-coronal T2w
-├── hippunfold_v2/          # HippUnfold 2.x (whole-brain T2w)
-├── hippunfold_v2_oblcor/   # HippUnfold 2.x on the oblique-coronal T2w
-├── hsf/                    # Hippocampal subfield segmentation — HSF (Poiret et al.)
-├── hsf_oblcor/             # HSF on the oblique-coronal T2w
 ├── glmsingle_tb/           # GLMsingle single-trial betas, TB encoding + retrieval
 ├── nilearn_glm/            # nilearn first-level GLM contrast maps
 ├── prf/                    # Population receptive field maps, pooled per subject (see below)
-├── stimuli_features/       # Computational stimulus features (see stimuli_features.md)
-└── behavioral_analysis/    # Behavioral accuracy, d-prime, and learning analyses
+└── stimuli_features/       # Computational stimulus features (see stimuli_features.md)
 ```
-
-Other directories under `derivatives/` hold working analyses and method
-comparisons. Each one describes itself in its own `dataset_description.json`.
 
 **Pipeline versions.** Each derivative tree records its own provenance in
 `dataset_description.json`; read it there rather than trusting a number
@@ -54,59 +41,16 @@ BIDS raw (NIfTI + JSON + events TSV)
     │
     ├──▶ MRIQC (quality metrics, outlier detection)
     │
-    ├──▶ fMRIPrep (registration, distortion correction, confounds)
-    │        │
-    │        ├──▶ glmsingle_tb/ (single-trial betas)
-    │        ├──▶ nilearn_glm/ (localizer and task contrast maps)
-    │        └──▶ prf/ (pRF parameter maps from task-prf)
-    │
-    ├──▶ QSIPrep (diffusion preprocessing)
-    │
-    ├──▶ atlases/ (reference parcellations in template space)
-    │
-    └──▶ hippunfold*/, hsf*/ (hippocampal segmentations)
+    └──▶ fMRIPrep (registration, distortion correction, confounds)
+             │
+             ├──▶ glmsingle_tb/ (single-trial betas)
+             ├──▶ nilearn_glm/ (localizer and task contrast maps)
+             └──▶ prf/ (pRF parameter maps from task-prf)
 ```
 
 - MRIQC and fMRIPrep run in parallel, producing complementary QA output.
 - Downstream analysis trees (`glmsingle_tb/`, `nilearn_glm/`, `prf/`) read
   `fmriprep/` **directly**.
-
-## Atlases
-
-Group-level reference atlases stored at the template level (no per-subject data).
-The tree has a `dataset_description.json` and one `atlas-<label>_description.json`
-per atlas family with provenance, license, and citation info. Every atlas file
-has its own JSON sidecar and a `.tsv` label table.
-
-| Atlas | `atlas-` label | Variants |
-|---|---|---|
-| Schaefer 2018 local-global parcellation (Schaefer et al., 2018, _Cerebral Cortex_) | `Schaefer2018` | `seg-7n` / `seg-17n` network solutions × 10 granularities, `scale-100` to `scale-1000` in steps of 100 |
-| HCP multimodal parcellation (Glasser et al., 2016) | `HCPMMP1` | parcels; on the surface also `seg-sections` (grouped sections) |
-| Harvard-Oxford cortical / subcortical | `HOCPA` / `HOSPA` | probabilistic (`probseg`) and 25 %-thresholded (`desc-th25_dseg`) |
-
-Two templates:
-
-- `tpl-MNI152NLin2009cAsym/anat/`, at 2 mm (`res-2`), matching fMRIPrep's
-  MNI output: every atlas above, plus the template T1w.
-- `tpl-fsaverage/anat/`, surface label files (`hemi-{L,R}`, `den-41k`, the
-  fsaverage6 mesh): Schaefer 2018 at `scale-400` (both network solutions),
-  `HCPMMP1` (with `seg-sections`) and `HOCPA` `desc-th25`.
-
-```
-derivatives/atlases/
-├── dataset_description.json
-├── atlas-<family>_description.json
-├── tpl-MNI152NLin2009cAsym/anat/
-│   ├── tpl-MNI152NLin2009cAsym_atlas-Schaefer2018_seg-7n_scale-100_res-2_dseg.{nii.gz,tsv,json}
-│   └── ...
-└── tpl-fsaverage/anat/
-    ├── tpl-fsaverage_hemi-L_den-41k_atlas-Schaefer2018_seg-7n_scale-400_dseg.label.gii
-    └── ...
-```
-
-**Entity key:** `seg-7n` / `seg-17n` = network solution, `scale-100` = number of
-parcels, `res-2` = 2 mm isotropic resolution, `den-41k` = fsaverage6 vertex
-density.
 
 ## MRIQC
 
@@ -129,25 +73,101 @@ derivatives/mriqc/
 └── ...
 ```
 
-## Behavioral Analysis
+## Single-trial betas (`glmsingle_tb/`)
 
-Group-level behavioral analysis results from the trial-based memory paradigm,
-generated by `analyze_behavior.py` in the mmmdata codebase.
+One response estimate per voxel for every trial of the trial-based memory tasks,
+from [GLMsingle](https://github.com/cvnlab/GLMsingle) (Prince et al., 2022) run
+on fMRIPrep's `MNI152NLin2009cAsym` `res-2` BOLD.
+
+**Fits.** Each subject has three. The `arm-` entity names the fit:
+
+| `arm-` | Runs fitted together |
+|---|---|
+| `enc` | all `TBencoding` runs |
+| `ret-image` | image-cued `TBretrieval` runs, plus the image-cued `FINretrieval` runs of ses-30 |
+| `ret-word` | word-cued `TBretrieval` runs, plus the word-cued `FINretrieval` runs of ses-30 |
+
+A condition is one image (`mmmId`), and every trial is modelled as a 3 s event.
+The ses-30 runs are in the retrieval fits because GLMsingle sets its denoising
+and ridge parameters from repeated conditions, and within the trial-based
+sessions only six items are retrieved more than once with the same cue type.
+
+**Beta types.** The `desc-` entity names GLMsingle's output type. Each adds a
+step to the one before:
+
+| `desc-` | Estimate |
+|---|---|
+| `TYPEB` | hemodynamic response function chosen per voxel from a library of 20 |
+| `TYPEC` | plus GLMdenoise noise regressors |
+| `TYPED` | plus ridge regression, with the amount of shrinkage chosen per voxel |
+
+`TYPED`'s ridge step mixes part of a neighbouring trial into each estimate. Take
+care with analyses that compare trials close together in a run. The maps in
+`operator/` measure the effect per voxel.
+
+**Layout.**
 
 ```
-derivatives/behavioral_analysis/
-└── group/
-    ├── accuracy_by_enCon.tsv    # Accuracy by encoding condition
-    └── dprime_by_subject.tsv    # Signal detection (d') per subject
+derivatives/glmsingle_tb/
+├── dataset_description.json
+└── sub-##/
+    ├── ses-##/func/             # betas, one set of files per run
+    │   ├── <run>_arm-<fit>_space-MNI152NLin2009cAsym_res-2_desc-<type>_betas.{nii.gz,tsv,json}
+    │   └── <run>_arm-enc_space-fsaverage6_desc-<type>_betas.{dscalar.nii,tsv,json}
+    └── <fit>/                   # about the fit as a whole
+        ├── trial_info.csv       # every trial of the fit, in order
+        ├── condition_key.csv    # conditions and how often each was presented
+        ├── run_metadata.json    # runs and settings
+        ├── glmsingle_figures/   # GLMsingle's diagnostic figures
+        ├── hrf/                 # chosen response function and its fit, per voxel and per run
+        └── operator/            # TYPED ridge penalty and leakage between neighbouring trials
 ```
 
-## QC decisions
+`<run>` is `sub-##_ses-##_task-<label>_run-##`. Volume *i* of a betas file is row
+*i* of its `.tsv`, which holds the trial's onset, item, condition and response.
+Betas are in percent signal change.
 
-Per-run QC decisions are one JSON per BOLD run recording an append-only
-decision history (`keep` / `exclude` / `investigate` / `pending`), written
-under `derivatives/duckbrain/qc/decisions/`. The schema and how to tell an
-automated entry from a person's review are documented under
-[Quality Assurance](quality-assurance.md#decision-records).
+- The volume fits are **unmasked**: voxels outside the brain have values too.
+  Apply a brain mask.
+- The `fsaverage6` files (encoding only) are CIFTI. Cortex comes from a separate
+  fit on the surface and subcortex from the volume fit. The hippocampus and
+  medial wall are NaN.
+- The `ret-image-tbonly` and `ret-word-tbonly` directories describe retrieval
+  fits without the ses-30 runs. Their betas are not distributed. The retrieval
+  `hrf/` maps exist only for these fits, so they do not come from the same fit
+  as the retrieval betas.
+
+## Contrast maps (`nilearn_glm/`)
+
+First-level GLM contrast maps from [nilearn](https://nilearn.github.io), in
+`T1w`, `MNI152NLin2009cAsym` `res-2` and `fsnative` space.
+
+| Task | `contrast-` |
+|---|---|
+| `floc` | `faceVsObject`, `placeVsObject`, `bodyVsObject`, `characterVsObject`; `placeVsFace`; and each domain against the mean of the other four (`faceVsAll`, `placeVsAll`, `bodyVsAll`, `characterVsAll`, `objectVsAll`) |
+| `motor` | `handVsRest`, `footVsRest`, `mouthVsRest`, `saccadeVsRest` |
+| `TBencoding` | `firstVsLater`: an item's first presentation against its later ones |
+
+The model uses the SPM canonical response function on unsmoothed data, with six
+motion parameters, six aCompCor components, cosine drift terms and
+non-steady-state volumes as nuisance regressors. Runs are combined by fixed
+effects. In the motor model, the `speak` blocks are not modelled, so they are
+part of the baseline.
+
+```
+derivatives/nilearn_glm/
+├── dataset_description.json
+├── descriptions.tsv             # what each desc- label means
+├── maps.tsv                     # index of every map
+└── sub-##/
+    ├── ses-##/func/             # runs of one session combined
+    └── func/                    # runs combined across sessions
+        └── sub-##_task-<label>[_hemi-{L,R}]_space-<space>_contrast-<name>_stat-<stat>_desc-<desc>_statmap.{nii.gz,func.gii}
+```
+
+`stat-` is `effect`, `variance`, `t` or `z`. `desc-referenceAR1` models serial
+correlation in the noise (AR(1)), and `desc-referenceOLS` does not. Each model
+has a `run_metadata.json` listing its runs, regressors and contrast weights.
 
 ## pRF maps (`prf/`)
 
@@ -174,7 +194,7 @@ polar angle carried as cos/sin and recombined). A second fit on sign-flipped
 data gives the negative-pRF arm.
 
 **Layout.** Per subject: seven parameter maps per polarity as T1w volumes and
-as fsnative surfaces, plus a brain-viewer bundle.
+as fsnative surfaces.
 
 ```
 derivatives/prf/
@@ -185,8 +205,7 @@ derivatives/prf/
     ├── sub-##_task-prf_space-T1w_desc-<param>_negprf.nii.gz    #   size, sigma, exponent, gain, R2
     ├── sub-##_task-prf_space-T1w_{prf,negprf}.json             # runs pooled, backend, call, notes
     ├── sub-##_task-prf_space-fsnative_hemi-{L,R}_desc-<param>_{prf,negprf}.shape.gii
-    ├── sub-##_task-prf_space-fsnative_{prf,negprf}.json
-    └── viz/                                     # brain-viewer bundles (mmmview)
+    └── sub-##_task-prf_space-fsnative_{prf,negprf}.json
 ```
 
 Units: `angle` in degrees (0 = right horizontal meridian, counter-clockwise),
@@ -203,6 +222,6 @@ delineated from these maps.
 
 ## Stimulus features (`stimuli_features/`)
 
-Computational features for the three stimulus sets, on the Contract B 0.5 s
-grid. See [Computational Feature Extraction](stimuli_features.md).
+Computational features for the three stimulus sets, and the same features laid
+out on the time course of each run. See [Computational Feature Extraction](stimuli_features.md).
 

@@ -16,7 +16,6 @@ nav_order: 1
 ├── participants.json
 ├── README
 ├── CHANGES
-├── licenses/
 ├── sub-##/
 │   ├── ses-01/
 │   │   ├── anat/                 # T1w (acq-MPR), T2w (acq-SPC, acq-oblcor)
@@ -27,21 +26,18 @@ nav_order: 1
 │   │   └── func/                 # localizer tasks
 │   ├── ses-04/ through ses-28/
 │   │   ├── fmap/
-│   │   ├── beh/                  # Behavioral files (TB2AFC; NATretrieval recall transcripts)
+│   │   ├── beh/                  # Behavioral files (TB2AFC)
 │   │   └── func/                 # TB or NAT memory tasks + events + physio
 │   ├── ses-28/                   # also anat/ (T1w) and dwi/
 │   ├── ses-29/
-│   │   └── beh/                  # Out-of-scanner free recall (FINrecall); no imaging
+│   │   └── beh/                  # Out-of-scanner free recall: a README only (see below)
 │   └── ses-30/
 │       ├── anat/                 # Final T1w
 │       ├── fmap/
 │       ├── beh/                  # FIN2AFC, FINtimeline
 │       └── func/                 # Final memory + makeup localizers
 ├── derivatives/
-├── inventory/
-├── code/
 ├── phenotype/                    # Questionnaire & debriefing data (VVIQ, final debriefing)
-├── expectations/                 # dataset.toml — declared expectations (see data-organization.md)
 └── stimuli/                      # Shared stimulus files (see stimuli.md)
     ├── shared1000/               # 1,000 NSD shared images (PNG) + metadata CSVs
     │   ├── nsd_stim_info.csv     # NSD stimulus metadata (nsdId links to filenames)
@@ -70,7 +66,7 @@ All NIfTI files are gzipped (`.nii.gz`). Every NIfTI has a paired JSON sidecar.
 | `func/` | `_physio.tsv.gz` | `_physio.json` | `recording-trigger`, `recording-pulse`, `recording-respiratory`, or `recording-eye` |
 | `dwi/` | `dwi.nii.gz` | `.json`, `.bval`, `.bvec` | ses-01: four phase-encoding directions (AP, PA, LR, RL); ses-28: AP and PA, sometimes all four |
 | `fmap/` | `epi.nii.gz` | `.json` (with `B0FieldIdentifier`) | AP/PA pairs, typically 2 runs per session |
-| `beh/` | `_beh.tsv` | `_beh.json` | Behavioral response files (TB2AFC in ses-04–18, FIN2AFC/FINtimeline in ses-30) and NATretrieval recall transcripts (one row per spoken word) |
+| `beh/` | `_beh.tsv` | `_beh.json` | Behavioral response files (TB2AFC in ses-04–18, FIN2AFC/FINtimeline in ses-30) |
 
 ## Task labels
 
@@ -85,8 +81,9 @@ Functional task labels carry a phase prefix. The full set in use:
 | Localizer | `prf`, `floc`, `tone`, `auditory`, `motor`, `fixation` |
 
 `TB2AFC`, `FINrecall`, `FIN2AFC` and `FINtimeline` appear only as `beh/` files — they have
-no BOLD runs. `NATretrieval` has both: BOLD runs in `func/` and a word-level
-recall transcript per session in `beh/`.
+no BOLD runs. Spoken recall (`NATretrieval` and `FINrecall`) is
+[not distributed](data-organization.md#what-is-not-distributed), so ses-29
+holds only a README.
 
 ---
 

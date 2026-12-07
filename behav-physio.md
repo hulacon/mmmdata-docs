@@ -30,7 +30,10 @@ sub-##/ses-##/beh/
 | `TB2AFC` | ses-04 through ses-18 | Two-alternative forced choice recognition test |
 | `FIN2AFC` | ses-30 | Final session 2AFC recognition |
 | `FINtimeline` | ses-30 | Temporal ordering judgment |
-| `NATretrieval` | ses-19 through ses-28 | Word-level transcript of the in-scanner spoken recall, one row per word, timed on the BOLD run's clock (the same session also has `NATretrieval` BOLD runs) |
+
+Participants' spoken recall (`NATretrieval` in ses-19 through ses-28, and the
+final free recall in ses-29) is
+[not distributed](data-organization.md#what-is-not-distributed).
 
 ### Key columns (TB2AFC)
 

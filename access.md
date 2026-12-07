@@ -20,8 +20,14 @@ the data for. You will need a Globus account and a Globus collection on the
 system where the copy will live; most university research clusters provide
 one.
 
+Each copy has a version. `SHARE_VERSION.json` gives the dataset version and when
+the copy was made, `SHARE_MANIFEST.tsv.gz` lists every file, and `CHANGES` says
+what each version changed. Keep the first two with your copy, and cite the
+dataset version in your work.
+
 Copies shared with collaborators have defaced anatomical images and contain no
-recordings of participants' voices. A future public release will go through
+recordings or transcripts of participants' speech; see
+[What is not distributed](data-organization.md#what-is-not-distributed). A future public release will go through
 further de-identification.
 
 To work with your copy through Claude, see

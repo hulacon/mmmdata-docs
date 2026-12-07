@@ -315,7 +315,7 @@ All supplementary scripts live in `code/mmmdata/scripts/`.
 ### Behavioral pipeline
 
 `validate_step8.py` (in `code/mmmdata/scripts/`) compares new BIDS output against 532 reference files
-in `derivatives/bids_validation/eventfiles/` (produced by standalone scripts).
+produced by standalone scripts.
 
 Comparison approach:
 - **Category A** (same columns): full data comparison with +/-0.001s tolerance
@@ -328,8 +328,7 @@ semantically focused events in the new converters).
 ### dcm2bids pipeline
 
 Validation by regression diff: regenerate all configs with the automated system
-and compare against existing hand-generated configs in
-`derivatives/bids_validation/`. Output JSON should be functionally equivalent.
+and compare against existing hand-generated configs. Output JSON should be functionally equivalent.
 
 ---
 

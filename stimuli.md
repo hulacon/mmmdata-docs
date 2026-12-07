@@ -33,16 +33,18 @@ stimuli/
 ├── movies/                        # Movie stimuli for NAT encoding
 │   ├── movie_files/               # 60 trimmed .mov files
 │   ├── movie_cues/                # 60 recall cue images (.jpg)
-│   ├── movie_annotations/         # 63 hand-annotated event descriptions (.xlsx)
+│   ├── movie_annotations/         # 62 hand-annotated event descriptions (.xlsx)
 │   ├── MMM_movies_Sheet1.csv      # Session-by-session movie schedule
 │   └── short_films_4_minutes.rtf  # Source notes and links
-└── twp1000/                       # Auditory stimuli (spoken words)
-    ├── twp1000.csv                # Word metadata (1,000-word subset)
-    ├── twp_all.csv                # Full Toronto Word Pool metadata
-    ├── echo/                      # Male voice 1
-    ├── nova/                      # Female voice 1
-    ├── onyx/                      # Male voice 2
-    └── shimmer/                   # Female voice 2
+├── twp1000/                       # Auditory stimuli (spoken words)
+│   ├── twp1000.csv                # Word metadata (1,000-word subset)
+│   ├── twp_all.csv                # Full Toronto Word Pool metadata
+│   ├── echo/                      # Male voice 1
+│   ├── nova/                      # Female voice 1
+│   ├── onyx/                      # Male voice 2
+│   └── shimmer/                   # Female voice 2
+├── prf/                           # pRF localizer apertures and display movies
+└── stimulus_registry/             # Canonical stimulus_id tables (see stimuli_features.md)
 ```
 
 ## Computational Image Features (viz2psy)
@@ -58,7 +60,7 @@ definitions and provenance. See
 
 ## Stimulus Assignment
 
-Image–word pairings are **randomly assigned** per subject. The specific pairings
-for each subject can be reconstructed from the behavioral CSV files in
-`sourcedata/sub-{id}/ses-{NN}/behavioral/`. There is no fixed pairing file;
+Image–word pairings are **randomly assigned** per subject. Each subject's
+pairings are in the `TBencoding` events files, where every trial has its image
+(`mmmId`) and word (`word`). There is no fixed pairing file;
 assignment is determined at runtime by the PsychoPy experiment code.

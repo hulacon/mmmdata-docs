@@ -8,15 +8,32 @@ nav_order: 5
 # Data Organization
 
 MMMData follows the [Brain Imaging Data Structure (BIDS) v1.9.0](https://bids-specification.readthedocs.io/)
-standard. Data are organized into three tiers:
+standard. This documentation describes dataset version **1.9.0**; the `CHANGES`
+file in the dataset lists what each version changed. Data are organized into
+three tiers:
 
 - **BIDS raw**: Converted NIfTI + JSON + events TSV files
 - **Source data**: Original DICOMs, PsychoPy output, audio recordings — stored
   outside the BIDS tree at `/gpfs/projects/hulacon/shared/mmmsourcedata/` so
   the BIDS dataset can be shared without exposing PII (see sourcedata.md)
 - **Derivatives**: Preprocessed outputs and analysis products (fMRIPrep,
-  MRIQC, GLMsingle, hippocampal segmentations, stimulus features, …) — see
+  MRIQC, GLMsingle, contrast maps, pRF maps, stimulus features) — see
   [Derivatives & Preprocessing](derivatives.md)
+
+## What is not distributed
+
+Some material exists but is not part of the dataset as shared:
+
+- **Participants' spoken recall**, as audio or as transcripts: the naturalistic
+  free recall (`NATretrieval`) and the final free recall (ses-29).
+- **Original anatomical images**: the T1w and T2w images, and the whole-head
+  derivatives made from them, are defaced.
+- **Health information** from the enrollment and session questionnaires, and
+  personal details in session notes.
+- **Run-level QC decision records** (see
+  [Quality Assurance](quality-assurance.md#decision-records)).
+- **Source data** (DICOMs, PsychoPy output, EDF files); see
+  [Source Data](sourcedata.md).
 
 ## Per-Session Scan Inventories (`scans.tsv`)
 
@@ -45,17 +62,22 @@ python scripts/build_scans_tsv.py   # from the mmmdata repo, in the project env
 
 ## Catalog (the way to ask what exists)
 
-`inventory/catalog.duckdb` is the queryable index of the dataset — raw BIDS
-files, derivative trees, and QC state — keyed by BIDS entities
+The catalog (`inventory/catalog.duckdb`) is a queryable index of the dataset's
+raw BIDS files and derivative trees, keyed by BIDS entities
 (`subject, session, task, run, suffix, space, res, desc, variant`) plus
-pipeline version. It is the intended answer to "which sessions exist", "what
-has fMRIPrep covered", "is X complete".
+pipeline version. It is the intended answer to "which sessions exist" and "what
+has fMRIPrep covered".
 
-Rebuild it with the duckbrain catalog engine (~40 s):
+A shared copy does not come with a catalog, because the catalog indexes one
+copy at one location. Build one with
+[duckbrain](https://github.com/hulacon/duckbrain) (under a minute):
 
 ```bash
-python -m duckbrain.catalog rebuild --root /gpfs/projects/hulacon/shared/mmmdata
+python -m duckbrain.catalog sweep --root <your copy of the dataset>
 ```
+
+It is written to `inventory/` in the dataset. Lab members use the catalog in the
+working copy, which also covers QC state and declared expectations.
 
 **Prefer a catalog query to any count written in these docs.** Numbers in
 prose go stale silently; this page deliberately does not quote subject
@@ -63,8 +85,8 @@ counts, session counts, or per-pipeline completeness.
 
 ## Expectations & validation
 
-`expectations/dataset.toml` (in the BIDS root) declares what the dataset
-*should* contain — expected tasks, run counts, volume counts, event
+In the lab's working copy, `expectations/dataset.toml` (not part of shared
+copies) declares what the dataset *should* contain — expected tasks, run counts, volume counts, event
 structures, physio/eyetracking coverage, and the documented
 per-subject/session exceptions. It is ingested into the catalog by
 `mmmdata/scripts/catalog_expectations.py`; query the `resolution` view to

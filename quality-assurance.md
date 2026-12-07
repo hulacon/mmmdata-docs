@@ -235,9 +235,8 @@ entry whose `reviewer` is a person.
 
 Records are written and read by `save_decision` / `load_decisions` in
 `mmmdata/src/python/neuroimaging/qc_dashboard.py` and by the interactive QC
-dashboard. Decisions are written to `derivatives/duckbrain/qc/decisions/`.
-`load_decisions` also reads `derivatives/preprocessing_qc/` and
-`derivatives/qc_review/decisions/` when they exist (read-only), newest last.
+dashboard. They are kept with the lab's working copy and are not part of shared
+copies of the dataset.
 
 > **Note**: In a longitudinal, densely-sampled design like MMMData,
 > within-subject outlier detection is particularly important because

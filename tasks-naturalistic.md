@@ -26,6 +26,7 @@ BIDSification.
 - Types of movies: various length and style (live-action, animated, stop motion, with or without speech)
 - Conditions: 6 of the movies are new and 2 are repeated every session
 - Participants are first shown the movie title for 2.5 seconds and then shown the movie.
+- The movie routine ran for a preset time. Where the video file was shorter, the screen was blank for the rest. In the `NATencoding` events, a movie's `duration` is how long the film was on screen, and `routine_duration` is how long the routine ran. The gap is at most 1.3 s for every film except *Body Double*, a 171 s file in a 267 s routine.
 
 ## Free Recall
 - Participants are prompted with a movie title for 7.5 seconds. During this time, the participant indicates if they are able to recall the movie associated with the title.

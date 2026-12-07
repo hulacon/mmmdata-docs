@@ -77,6 +77,12 @@ dataset changes. So:
   stale silently and is the lab's working record, not the dataset's
   description; it lives in the lab's private repo. Describe a pipeline or
   derivative here once its output exists, in the present tense.
+- **The shared dataset sets the scope.** What a collaborator receives is
+  documented here, and nothing is described as part of the dataset that they do
+  not receive. Material that exists but is withheld is listed as such in
+  `data-organization.md`, which also states the dataset version these pages
+  describe. Check with `share_tree.py docs` in mmmdata. How the study was run is
+  in scope whether or not it left files.
 - **No results.** Findings from analyses of the data are not published here.
 - **No coverage claims.** Which subjects and sessions exist, and what each
   pipeline has covered, is answered by the catalog
