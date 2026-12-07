@@ -26,9 +26,9 @@ what each version changed. Keep the first two with your copy, and cite the
 dataset version in your work.
 
 Copies shared with collaborators have defaced anatomical images and contain no
-recordings or transcripts of participants' speech; see
-[What is not distributed](data-organization.md#what-is-not-distributed). A future public release will go through
-further de-identification.
+recordings of participants' voices; see
+[What is not distributed](data-organization.md#what-is-not-distributed). A
+future public release will go through further de-identification.
 
 To work with your copy through Claude, see
 [Claude and the MCP Server](https://hulacon.github.io/mmmdata/doc/claude-and-mcp).

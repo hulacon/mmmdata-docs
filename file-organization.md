@@ -81,9 +81,9 @@ Functional task labels carry a phase prefix. The full set in use:
 | Localizer | `prf`, `floc`, `tone`, `auditory`, `motor`, `fixation` |
 
 `TB2AFC`, `FINrecall`, `FIN2AFC` and `FINtimeline` appear only as `beh/` files — they have
-no BOLD runs. Spoken recall (`NATretrieval` and `FINrecall`) is
-[not distributed](data-organization.md#what-is-not-distributed), so ses-29
-holds only a README.
+no BOLD runs. Dataset version 1.9.0 does not include transcripts of spoken recall
+(`NATretrieval` and `FINrecall`), so ses-29 holds only a README; see
+[What is not distributed](data-organization.md#what-is-not-distributed).
 
 ---
 

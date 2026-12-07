@@ -24,8 +24,9 @@ three tiers:
 
 Some material exists but is not part of the dataset as shared:
 
-- **Participants' spoken recall**, as audio or as transcripts: the naturalistic
-  free recall (`NATretrieval`) and the final free recall (ses-29).
+- **Recordings of participants' voices** from the naturalistic free recall
+  (`NATretrieval`) and the final free recall (ses-29). Version 1.9.0 does not
+  include transcripts of them either.
 - **Original anatomical images**: the T1w and T2w images, and the whole-head
   derivatives made from them, are defaced.
 - **Health information** from the enrollment and session questionnaires, and

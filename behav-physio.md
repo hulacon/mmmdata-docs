@@ -31,9 +31,10 @@ sub-##/ses-##/beh/
 | `FIN2AFC` | ses-30 | Final session 2AFC recognition |
 | `FINtimeline` | ses-30 | Temporal ordering judgment |
 
-Participants' spoken recall (`NATretrieval` in ses-19 through ses-28, and the
-final free recall in ses-29) is
-[not distributed](data-organization.md#what-is-not-distributed).
+Dataset version 1.9.0 does not include transcripts of participants' spoken
+recall (`NATretrieval` in ses-19 through ses-28, and the final free recall in
+ses-29); see
+[What is not distributed](data-organization.md#what-is-not-distributed).
 
 ### Key columns (TB2AFC)
 
