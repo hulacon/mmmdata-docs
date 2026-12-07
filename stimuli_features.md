@@ -118,9 +118,6 @@ how a stimulus was *used* — condition, run, annotator, segment number —
 lives in `derivatives/stimuli_features/_labels/` and joins back on
 `stimulus_id` plus the ordinal.
 
-Agents reach all of this through the stimuli MCP tools, which take a
-`group` parameter; `list_stimulus_sets` enumerates the group ids.
-
 ## viz2psy models
 
 The 11 visual models, run over images, movie frames, and cue images:
@@ -165,43 +162,5 @@ was used.
 
 ## Running extraction
 
-Extraction scripts live in the **mmmdata** repo (`code/mmmdata/scripts/`),
-and run in the shared `stimfeat` conda environment
-(`/gpfs/projects/hulacon/shared/envs/stimfeat`), which has viz2psy, aud2psy,
-word2psy and psytwill installed. GPU required for most models.
-
-`stimfeat_campaign.py` is the one entry point. The campaign is a matrix of
-**cells** — (stimulus set × source × model × unit) — and each cell's sidecar
-is its done-marker, so the driver is idempotent and resumes at model
-granularity with no state file.
-
-```bash
-# what would run, before anything runs
-python scripts/stimfeat_campaign.py plan
-python scripts/stimfeat_campaign.py plan --set movies --todo
-
-# extract; filters compose and apply to every verb
-python scripts/stimfeat_campaign.py run --set shared1000 --source image --model resmem
-python scripts/stimfeat_campaign.py run --set movies --source audio --dry-run
-
-# §4.1-check what is already written, without re-extracting
-python scripts/stimfeat_campaign.py verify
-
-# assemble the psytwill aggregates consumers read
-python scripts/stimfeat_campaign.py aggregate --dry-run
-```
-
-`verify` checks each cell against the consumer that has to attribute its
-columns — psytwill's own resolver — in **both** directions: emitted columns
-that match no model prefix, tables with features but no `stimulus_id`,
-columns emitted but not declared, and columns declared but never written. A
-gate that reads declarations alone cannot see the second and third of those.
-
----
-
-## Querying features
-
-Feature queries are served by the project's MCP tools
-(`get_image_features`, `get_movie_features`, `search_stimuli`,
-`describe_features`, `list_stimulus_sets`); see
-[Claude and the MCP Server](https://hulacon.github.io/mmmdata/doc/claude-and-mcp).
+The extraction is run by `stimfeat_campaign.py` in the mmmdata repository; see
+[Running the stimulus feature extraction](https://github.com/hulacon/mmmdata/blob/main/docs/repo/stimulus-features.md).

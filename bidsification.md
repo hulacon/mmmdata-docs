@@ -16,15 +16,10 @@ Both produce files in the same `sub-*/ses-*/` directory tree. Task names must ma
 across pipelines (e.g. the BOLD NIfTI `task-TBencoding` must have a corresponding
 `task-TBencoding_events.tsv`). The pipelines are independent and can run in any order.
 
-**Exception registry:** `mmmsourcedata/sub-XX/sub-XX_sessions.tsv` is the
-canonical source of truth for session-level anomalies. Companion sidecar:
-`mmmsourcedata/sessions.json`.
-
-> **Path note.** Source data lives *outside* the BIDS tree, at
-> `/gpfs/projects/hulacon/shared/mmmsourcedata/`. Bare `sourcedata/` paths on
-> this page are relative to that root, not to the BIDS root — there is no
-> `sourcedata/` directory under the dataset. See
-> [Source Data](sourcedata.md).
+Source data is kept outside the BIDS tree and is not part of shared copies; see
+[Source Data](sourcedata.md). This page describes what the conversion did. How
+to run it is documented with the code, in
+[Converting data to BIDS](https://github.com/hulacon/mmmdata/blob/main/docs/repo/conversion.md).
 
 ---
 
@@ -49,102 +44,36 @@ canonical source of truth for session-level anomalies. Companion sidecar:
 
 ---
 
-## Source Data Inventory
+## What Each Source Became
 
-| Data type | Files | Sessions | Converter | BIDS output |
-|-----------|-------|----------|-----------|-------------|
-| Cued-recall behavioral CSVs | ~390 | ses-04–18 | timed_events.py | `*_events.tsv` + `.json` |
-| Cued-recall recognition CSVs | ~45 | ses-04–18 | behavioral_to_beh.py | `*_beh.tsv` + `.json` |
-| Free-recall PsychoPy CSVs (encoding) | ~60 | ses-19–28 | psychopy_encoding.py | `*_events.tsv` + `.json` |
-| Free-recall PsychoPy CSVs (retrieval) | ~30 | ses-19–28 | psychopy_retrieval.py | `*_events.tsv` + `.json` |
-| Free-recall math CSVs | ~30 | ses-19–28 | timed_events.py | `*_events.tsv` + `.json` |
-| Final session behavioral CSVs | ~15 | ses-30 | timed_events.py, localizer_events.py, behavioral_to_beh.py | `*_events.tsv` / `*_beh.tsv` + `.json` |
-| EyeLink EDF files | 87 (73 viable) | ses-19–28 | edf_to_physio.py | `*_recording-eye_physio.tsv.gz` + `.json` |
-| Siemens PhysioLog DICOMs | 611 (232 convertible) | ses-01–28, 30 | physio_dcm.py | `*_recording-scanner_physio.tsv.gz` + `.json` |
-| Audio WAV recordings | ~78 | ses-19–28 | None | Stays in sourcedata |
-| Scan questionnaire (Excel) | 81 | ses-04–30 | generate_sessions_tsv.py | `sub-XX_sessions.tsv` |
-| Demographics / VVIQ / Debriefing (Excel) | 3 each | enrollment, ses-30 | generate_phenotype.py | `participants.tsv`, `phenotype/*.tsv` |
+| Source | Sessions | BIDS output |
+|--------|----------|-------------|
+| DICOM images | ses-01–28, 30 | `anat/`, `func/`, `fmap/`, `dwi/` NIfTI + `.json` |
+| Cued-recall and math CSVs | ses-04–18 | `*_events.tsv` + `.json` |
+| Cued-recall recognition CSVs | ses-04–18 | `*_beh.tsv` + `.json` |
+| Free-recall PsychoPy CSVs (encoding, retrieval, math) | ses-19–28 | `*_events.tsv` + `.json` |
+| Localizer CSVs and logs | ses-02–04, 30 | `*_events.tsv` + `.json` |
+| Final session CSVs | ses-30 | `*_events.tsv` or `*_beh.tsv` + `.json` |
+| EyeLink EDF files | ses-19–28 | `*_recording-eye_physio.tsv.gz` + `.json` |
+| Siemens PhysioLog DICOMs | ses-01–28, 30 | `*_recording-{trigger,pulse,respiratory}_physio.tsv.gz` + `.json` |
+| Voice recordings | ses-19–29 | None: recordings stay in the source data |
+| Scan log and session questionnaire | all | `sub-XX_sessions.tsv` |
+| Demographics, VVIQ, final debriefing | enrollment, ses-30 | `participants.tsv`, `phenotype/*.tsv` |
 
 ---
 
-## Behavioral Pipeline
+## Behavioral, Eye-Tracking and Physio
 
-### Converters
+### Which eye-tracking files were converted
 
-All converters live in `code/mmmdata/src/python/raw2bids_converters/`. The orchestrator
-(`run_all.py`) reads `file_inventory.csv` and dispatches each file to the
-appropriate converter.
-
-| Converter | Type | Input | Output | Files |
-|-----------|------|-------|--------|-------|
-| timed_events.py | timed_events | Cued-recall/math CSVs + timing CSVs | events TSV | ~390 |
-| psychopy_encoding.py | psychopy_encoding | PsychoPy encoding CSVs | events TSV | 60 |
-| psychopy_retrieval.py | psychopy_retrieval | PsychoPy retrieval CSVs | events TSV | 30 |
-| behavioral_to_beh.py | behavioral_to_beh | Recognition/timeline CSVs | beh TSV | 51 |
-| localizer_events.py | localizer_events | Localizer CSVs | events TSV | 9 |
-| edf_to_physio.py | edf_to_physio | EyeLink EDF files | physio TSV.GZ (3 cols: x, y, pupil) | 73 |
-| physio_dcm.py | physio_dcm | Siemens PhysioLog DICOMs | physio TSV.GZ (trigger, pulse, resp) | 232 |
-| spoken_recall.py | *(standalone)* | ses-29 Whisper transcripts | beh TSV | — |
-
-`spoken_recall.py` is not dispatched by `run_all.py` — it is a standalone
-converter for the ses-29 final free-recall session and is run directly
-(`python spoken_recall.py <subject> ... --dry-run`).
-
-**Total output:** 834 conversions producing 1,298 data files + 1,298 JSON sidecars = 2,596 files.
-
-### File Inventory
-
-`file_inventory.csv` is the manifest that drives the orchestrator. It maps every
-source file to a BIDS destination and conversion type. Regenerate with:
-
-```bash
-cd /gpfs/projects/hulacon/shared/mmmdata/code/mmmdata/src/python/raw2bids_converters
-/projects/hulacon/shared/envs/stimfeat/bin/python3 generate_inventory.py
-```
-
-This walks `sourcedata/sub-*/ses-*/` and classifies files by regex. It also
-reads `edf_triage.csv` and `physio_triage.csv` to determine which EDF and
-PhysioLog files are convertible.
-
-### How to Run
-
-**Prerequisites:** The shared stimfeat conda env
-(`/projects/hulacon/shared/envs/stimfeat`, built by psytwill's
-`scripts/setup_env.sh`) provides `eyelinkio`, `pandas`, and the other
-dependencies required by the full converter suite. When calling its
-`bin/python3` directly (outside `conda activate`), export
-`PYTHONNOUSERSITE=1` first — `~/.local` site-packages otherwise shadow the
-env's own.
-
-```bash
-# From the mmmdata repo (code/mmmdata/)
-# Dry-run (preview what would be converted)
-sbatch scripts/behavioral_dryrun.sbatch
-
-# Full conversion
-sbatch scripts/behavioral_convert.sbatch
-
-```
-
-Both sbatch scripts invoke `run_all.py`. The dry-run
-takes ~15 minutes (DICOM parsing for physio); the full conversion takes ~45 minutes
-(EDF processing dominates).
-
-**Agent interface:** The mmmdata MCP server exposes
-`run_behavioral_conversion` and `validate_conversion` tools
-(`mmmdata/src/python/mmmdata_mcp/tools/conversion_tools.py`).
-
-### EDF Triage
-
-Not all 87 EyeLink EDF files are usable. Quality is assessed by
-`edf_triage.py` (in `code/mmmdata/scripts/`), which:
+Not every EyeLink EDF file is usable. For each file, the conversion:
 
 1. Extracts scanner trigger pulses (discrete input value 255, every 1.5s = TR)
 2. Trims to the scan window (first trigger to last trigger)
 3. Computes gaze and pupil viability separately within the scan window
 4. Includes a file if gaze OR pupil reaches 60% valid samples
 
-**Results:**
+Results for the first three participants:
 
 | | sub-03 | sub-04 | sub-05 | Total |
 |---|:--:|:--:|:--:|:--:|
@@ -154,21 +83,20 @@ Not all 87 EyeLink EDF files are usable. Quality is assessed by
 | Total | 30 | 29 | 28 | 87 |
 
 **73 included** (37 gaze+pupil + 36 pupil_only), **14 excluded** (all retrieval
-runs where both channels fall below 60%). Output:
-`src/python/raw2bids_converters/edf_triage.csv`.
+runs where both channels fall below 60%).
 
 Key patterns:
 - **sub-04:** Reliably good (25/29 gaze+pupil)
 - **sub-03:** Systematic calibration issues — pupil tracked but gaze mapping failed (18 pupil_only)
 - **sub-05:** Gaze lost after 500→1000 Hz switch at ses-23; pupil remains usable (17 pupil_only)
 
-### Scanner Physio
+### Which scanner physio files were converted
 
 Siemens PhysioLog DICOMs contain PMU waveform data embedded in DICOM private tag
 `(7FE1,1010)`. Each DICOM has 5 sections (ECG, PULS, RESP, EXT, ACQUISITION_INFO).
-`physio_dcm.py` extracts and resamples to uniform time series.
+The conversion extracts them and resamples to uniform time series.
 
-**Triage results** (`src/python/raw2bids_converters/physio_triage.csv`):
+Each recording was classed by how much of the scan it covers:
 
 | Status | Count | Description |
 |--------|-------|-------------|
@@ -177,7 +105,7 @@ Siemens PhysioLog DICOMs contain PMU waveform data embedded in DICOM private tag
 | TRUNCATED | 7 | <50% coverage |
 | INFO_ONLY | 372 | Metadata stubs only — no waveform data (connectivity issue) |
 
-**232 convertible** (COMPLETE + PARTIAL). Each produces 3 files:
+Only COMPLETE and PARTIAL recordings were converted (232). Each produced three files:
 - `_recording-trigger_physio.tsv.gz` + `.json` (ECG1 input = scanner volume trigger, 1000 Hz)
 - `_recording-pulse_physio.tsv.gz` + `.json` (pulse ox, 500 Hz)
 - `_recording-respiratory_physio.tsv.gz` + `.json` (resp belt, 125 Hz)
@@ -187,34 +115,11 @@ ACQUISITION_INFO volume timing.
 
 ---
 
-## dcm2bids Pipeline
+## Images
 
-### Overview
-
-The dcm2bids pipeline converts DICOM images to BIDS NIfTI+JSON using the
-[dcm2bids](https://unfmontreal.github.io/Dcm2Bids/) tool. Config generation is
-automated via `mmmdata/src/python/dcm2bids_config/`:
-
-- **Session definitions** (`session_defs.py`) — dataclass-based task/fmap definitions per session type
-- **Config builder** (`config_builder.py`) — generates dcm2bids JSON configs
-- **DICOM inspector** (`dicom_inspect.py`) — auto-detects fieldmap series numbers
-- **Override system** (`overrides.py`) — per-subject TOML overrides for session idiosyncrasies
-- **CLI** (`cli.py`) — command-line interface with dry-run, force, batch modes
-
-### Session Schedule
-
-Codified in `session_defs.py`:
-
-```
-ses-01  → anatomy
-ses-02  → localizer
-ses-03  → localizer
-ses-04  → tb_first
-ses-05–17 → tb_middle
-ses-18  → tb_last
-ses-19–28 → naturalistic
-ses-30  → final
-```
+[dcm2bids](https://unfmontreal.github.io/Dcm2Bids/) converted the DICOM images,
+using a config generated for each session from its place in the
+[schedule](#session-structure).
 
 ### Fieldmap Matching
 
@@ -223,25 +128,12 @@ Three scenarios for fieldmap-to-EPI assignment:
 | Scenario | Condition | Strategy |
 |----------|-----------|----------|
 | A | SeriesDescription contains encoding/retrieval suffix | Match by SeriesDescription alone |
-| B | Generic descriptions (e.g. `se_epi_ap`) | Match by SeriesNumber (auto-detected from DICOM dirs) |
-| C | Extra fieldmaps (re-entry, protocol restart) | Explicit override in `overrides.toml` |
+| B | Generic descriptions (e.g. `se_epi_ap`) | Match by SeriesNumber, read from the DICOM directories |
+| C | Extra fieldmaps (re-entry, protocol restart) | Series numbers set by hand for that session |
 
-The CLI auto-detects scenario A vs B by inspecting DICOM directory names.
+### Sessions that departed from the schedule
 
-### Override System
-
-Per-subject override files at `dcm2bids_configfiles/sub-XX/overrides.toml`
-handle sessions that deviate from the standard schedule. Override capabilities:
-
-- `template` — use a different session type template
-- `tasks` — full custom task list (for localizer/final sessions)
-- `fmap_series` — explicit fieldmap series numbers
-- `exclude_tasks` / `extra_tasks` — modify task list
-- `runs` — explicit run number lists (for split-group tasks)
-- `run_protocols` — override DICOM protocol names for specific runs
-- `run_series` — add SeriesNumber to BOLD/SBRef criteria
-
-#### Sessions Requiring Overrides
+In the first three participants, these sessions needed settings of their own:
 
 **Sub-03:** ses-02 (localizer), ses-03 (localizer), ses-10 (re-entry → 3 fmap groups),
 ses-30 (final: SeriesNumber disambiguation for FINretrieval runs 1-2)
@@ -254,81 +146,21 @@ ses-30 (final: standard structure)
 fmap groups), ses-19 (3 fmap groups with duplicate descriptions), ses-24
 (duplicate run1 series, SeriesNumber needed), ses-30 (final: hybrid fmap matching)
 
-### How to Run
-
-```bash
-# Generate configs for a subject (dry-run)
-cd /gpfs/projects/hulacon/shared/mmmdata/code/mmmdata
-python scripts/run_dcm2bids.py --subject sub-03 --session all --dry-run
-
-# Generate configs (write to disk)
-python scripts/run_dcm2bids.py --subject sub-03 --session all --force
-
-# Generate + run dcm2bids conversion
-python scripts/run_dcm2bids.py --subject sub-03 --session ses-06
-
-# Submit as SLURM job
-sbatch scripts/dcm2bids.sbatch  # (with SUBJECT/SESSION env vars)
-```
-
-**Agent interface:** The mmmdata MCP server exposes
-`generate_dcm2bids_config` and `submit_dcm2bids` tools
-(`mmmdata/src/python/mmmdata_mcp/tools/conversion_tools.py`).
-
----
-
-## Phenotype & Session Metadata
-
-### Session metadata
-
-`generate_sessions_tsv.py` (in `code/mmmdata/scripts/`) produces per-subject `sessions.tsv` files
-from `mmm_scanlog.xlsx`. Merges the BySession sheet (scan dates, equipment) with
-the scan_questionaire sheet (session-level responses) and the pipeline exception
-registry. Output: `sourcedata/sub-XX/sub-XX_sessions.tsv` + `sourcedata/sessions.json`.
-
-### Phenotype
-
-`generate_phenotype.py` (in `code/mmmdata/scripts/`) converts Excel questionnaire data to BIDS format:
-
-| Source | Output | Subjects |
-|--------|--------|----------|
-| Demographics Form.xlsx | `participants.tsv` + `.json` | 3 |
-| VVIQ.xlsx | `phenotype/vviq.tsv` + `.json` | 3 |
-| mmm_scanlog.xlsx (Final Debriefing) | `phenotype/final_debriefing.tsv` + `.json` | 3 |
-
-### Supplementary scripts
-
-- `copy_audio_and_transcriptions.py` — organizes voice memos and transcription CSVs into sourcedata
-- `copy_psychopy_companions.py` — copies PsychoPy .log and .psydat files alongside .csv files
-
-All supplementary scripts live in `code/mmmdata/scripts/`.
-
 ---
 
 ## Validation
 
-> The conversion was validated once, against a reference set of event files
-> and configs produced independently by standalone scripts. That reference
-> set is not kept with the dataset, so the steps below record how the
-> validation was done; they cannot be re-run as written.
+The conversion was checked once, against files made independently of it:
 
-### Behavioral pipeline
+- **Behavioral:** 532 event files written by standalone scripts. Files with the
+  same columns were compared in full, with a tolerance of ±0.001 s. Files that
+  shared only some columns were compared on those. The rest were compared by row
+  count and flagged for manual review. All files matched or differed by design (the
+  conversion writes fewer, more focused events).
+- **Images:** the generated dcm2bids configs were compared with configs written by
+  hand.
 
-`validate_step8.py` (in `code/mmmdata/scripts/`) compares new BIDS output against 532 reference files
-produced by standalone scripts.
-
-Comparison approach:
-- **Category A** (same columns): full data comparison with +/-0.001s tolerance
-- **Category B** (shared columns): compare overlapping columns only
-- **Category C** (different structure): row count + manual review flag
-
-Results: all files match or show expected design differences (fewer but more
-semantically focused events in the new converters).
-
-### dcm2bids pipeline
-
-Validation by regression diff: regenerate all configs with the automated system
-and compare against existing hand-generated configs. Output JSON should be functionally equivalent.
+The reference files are not kept with the dataset.
 
 ---
 
@@ -350,19 +182,18 @@ sub-XX/
       sub-XX_ses-YY_task-TB2AFC_run-01_beh.tsv
     dwi/     ← dcm2bids
     fmap/    ← dcm2bids
-  sub-XX_sessions.tsv           ← generate_sessions_tsv.py
-participants.tsv                ← generate_phenotype.py
+  sub-XX_sessions.tsv           ← scan log and session questionnaire
+participants.tsv                ← demographics form
 phenotype/
-  vviq.tsv                      ← generate_phenotype.py
-  final_debriefing.tsv          ← generate_phenotype.py
+  vviq.tsv
+  final_debriefing.tsv
 ```
 
 ---
 
 ## Protocol-to-Task Mapping
 
-Used by both `physio_dcm.py` (for PhysioLog DICOMs) and the dcm2bids config
-system (for imaging DICOMs).
+Used for both the images and the PhysioLog DICOMs.
 
 | DICOM protocol pattern | BIDS task | Session type |
 |------------------------|-----------|-------------|
@@ -389,28 +220,14 @@ system (for imaging DICOMs).
 ## Known Edge Cases
 
 - **sub-04/ses-22:** EDF filename `s4s4s1r` is a typo (should be encoding run 1)
-- **sub-03/ses-24:** Three EDFs mislabeled as retrieval; two are actually encoding (mapped via `EDF_ANOMALIES` in `generate_inventory.py`)
-- **sub-04/ses-20:** Retry protocol `free_recall_retrieval_run1_attempt2` — handled via `run_protocols` override
-- **sub-05/ses-24:** Duplicate `free_recall_retrieval_run1` series — needs SeriesNumber override
-- **sub-05/ses-02 aborted floc_run1:** Scanner started `localizer_floc_run1` (Series 27, 5 volumes) then aborted and restarted as a new series (Series 30, 208 volumes). Both share the same `ProtocolName`. Fixed via explicit `run_series` binding in overrides to pin floc runs to Series 30/34/38 (the good acquisitions). Without this, dcm2bids picks up the truncated Series 27 as run-01, shifting all subsequent floc run numbers and misaligning physio files.
-- **PhysioLog stubs:** 372 of 611 PhysioLog DICOMs are info-only (no waveform data due to connectivity issues) — automatically detected and skipped
-- **Truncated PhysioLogs:** 7 files with <50% coverage — converted but partial
+- **sub-03/ses-24:** Three EDFs mislabeled as retrieval; two are actually encoding, and were converted as encoding
+- **sub-04/ses-20:** Retry protocol `free_recall_retrieval_run1_attempt2`, converted as run 2
+- **sub-05/ses-24:** Duplicate `free_recall_retrieval_run1` series; the run was selected by SeriesNumber
+- **sub-05/ses-02 aborted floc_run1:** Scanner started `localizer_floc_run1` (Series 27, 5 volumes) then aborted and restarted as a new series (Series 30, 208 volumes). Both share the same `ProtocolName`. The floc runs were converted from Series 30, 34 and 38, the complete acquisitions.
+- **PhysioLog stubs:** 372 of 611 PhysioLog DICOMs are info-only (no waveform data due to connectivity issues), and were skipped
+- **Truncated PhysioLogs:** 7 files with <50% coverage, not converted
 
 ---
 
-## Key Paths
-
-| Resource | Path |
-|----------|------|
-| BIDS root | `/gpfs/projects/hulacon/shared/mmmdata/` |
-| Sourcedata | `/gpfs/projects/hulacon/shared/mmmsourcedata/sub-XX/ses-YY/` |
-| Behavioral converters | `code/mmmdata/src/python/raw2bids_converters/` |
-| dcm2bids config system | `code/mmmdata/src/python/dcm2bids_config/` |
-| dcm2bids generated configs | `code/dcm2bids_configfiles/sub-XX/` |
-| Pipeline scripts | `code/mmmdata/scripts/` |
-| stimfeat conda env | `/projects/hulacon/shared/envs/stimfeat` |
-
----
-
-*Conversion counts in the tables above are from the original conversion
-run; the catalog has current file counts.*
+*Counts on this page are from the original conversion run; the catalog has
+current file counts.*

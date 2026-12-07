@@ -90,9 +90,11 @@ dataset changes. So:
   many movie stimuli exist, what the task labels are) are fine.
 - **Data described generically.** Example paths use `sub-##`, `ses-##`,
   `YYYY-MM-DD` rather than real filenames or acquisition times.
-- **Pages for people running the code** (QC review, the MCP server, API
-  docs, command-line tools) live in [mmmdata](https://github.com/hulacon/mmmdata)'s
-  own `docs/`, under the site's *Code & Tools* section.
+- **No instructions for running the code.** Say what was done to the data, and
+  link to [mmmdata](https://github.com/hulacon/mmmdata) for how to run it: its
+  guides are in `docs/repo/`, read on GitHub. The site also has a *Tools* section,
+  built from mmmdata, for the tools people use on a copy of the dataset; what goes
+  there is listed in mmmdata's `scripts/README_DOCS.md`.
 
 ## Front matter
 

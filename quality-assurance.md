@@ -284,29 +284,10 @@ Aggregate statistics for reporting in publications:
 
 ## Programmatic QA Tools
 
-The project provides a Python QC library (`neuroimaging.qc`) with functions
-for programmatic QA:
-
-| Function | Purpose |
-|----------|---------|
-| `get_iqm_table()` | Extract per-run MRIQC IQMs into a structured table |
-| `aggregate_iqms()` | Compute summary statistics grouped by subject, session, or task |
-| `detect_outliers()` | Flag runs outside IQR-based fences (global or within-subject scope) |
-| `summarize_motion()` | Summarize fMRIPrep motion confounds across BOLD runs |
-| `run_details()` | Deep-dive into a specific run's IQMs and motion profile |
-| `processing_status()` | Verify completeness of MRIQC/fMRIPrep processing |
-
-Usage example:
-
-```python
-from neuroimaging.qc import detect_outliers, summarize_motion
-
-# Flag BOLD runs with outlier IQMs across the dataset
-outliers = detect_outliers("derivatives/mriqc", modality="bold", scope="global")
-
-# Summarize motion for a specific subject
-motion = summarize_motion("derivatives/fmriprep", subject="03", fd_threshold=0.5)
-```
+The functions behind this procedure are in the mmmdata repository
+([Querying quality metrics from Python](https://github.com/hulacon/mmmdata/blob/main/docs/repo/qc-library.md)),
+with a guide to each metric and to reviewing a run
+([QC review guidance](https://github.com/hulacon/mmmdata/blob/main/docs/repo/qc-guidance.md)).
 
 ---
 

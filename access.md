@@ -30,5 +30,5 @@ recordings of participants' voices; see
 [What is not distributed](data-organization.md#what-is-not-distributed). A
 future public release will go through further de-identification.
 
-To work with your copy through Claude, see
-[Claude and the MCP Server](https://hulacon.github.io/mmmdata/doc/claude-and-mcp).
+For tools to work with your copy, see
+[Tools](https://hulacon.github.io/mmmdata/doc/tools).
