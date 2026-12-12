@@ -18,7 +18,6 @@ nav_order: 1
   experiment (scheduled for all eight NSD participants; those who completed
   fewer sessions saw only part of the set). Selection criteria and image
   properties are documented by the NSD group.
-- **Licensing**: TBD — follows NSD data sharing terms
 
 ## Image Metadata
 

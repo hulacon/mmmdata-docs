@@ -36,8 +36,7 @@ Collected during ses-02, ses-03, and ses-30 (final session); one participant's f
   - **Wedgering** (exp 94): combination of rotating wedges and expanding/contracting rings
 - Acquisition order: [MWM] for ses-02, [WMW] for ses-03 (M = multibar, W = wedgering)
 - A total of 6 runs (3 multibar, 3 wedgering) collected across two localizer sessions
-- Stimuli filled a circular region with diameter 10.6°
-- A small semi-transparent fixation dot (0.2° × 0.2°) was present at center throughout
+- A small semi-transparent fixation dot was present at center throughout
 - Participants maintained fixation on a central dot that switched randomly between three colors (black, white, red) every 1–5 s and pressed a button at each color change
 - Stimulus frame rate: 15 Hz; pre-generated aperture matrices stored in MATLAB workspace
 
