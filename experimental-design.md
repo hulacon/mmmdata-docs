@@ -21,7 +21,7 @@ relabeling is complete: no unprefixed `task-encoding` / `task-retrieval` /
 | Trial-Based (TB) | ses-04 to ses-18 | Cued-recall memory paradigm |
 | Naturalistic (NAT) | ses-19 to ses-28 | Movie-watching and free recall |
 | Behavioral only | ses-29 | Out-of-scanner behavioral session |
-| Final memory | ses-30 | Final memory tests + makeup localizers |
+| Final memory | ses-30 | Final memory tests, plus localizer runs (auditory and motor, depending on cohort) and an eye-tracking calibration run (`task-fixation`) |
 
 ## Shared Tasks
 

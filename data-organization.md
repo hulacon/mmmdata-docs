@@ -31,8 +31,6 @@ Some material exists but is not part of the dataset as shared:
   derivatives made from them, are defaced.
 - **Health information** from the enrollment and session questionnaires, and
   personal details in session notes.
-- **Run-level QC decision records** (see
-  [Quality Assurance](quality-assurance.md#decision-records)).
 - **Source data** (DICOMs, PsychoPy output, EDF files); see
   [Source Data](sourcedata.md).
 
@@ -65,8 +63,8 @@ python scripts/build_scans_tsv.py   # from the mmmdata repo, in the project env
 
 The catalog (`inventory/catalog.duckdb`) is a queryable index of the dataset's
 raw BIDS files and derivative trees, keyed by BIDS entities
-(`subject, session, task, run, suffix, space, res, desc, variant`) plus
-pipeline version. It is the intended answer to "which sessions exist" and "what
+(`sub, ses, task, run, suffix, space, res, desc`, …) plus the tree each file
+belongs to and that tree's pipeline version. It is the intended answer to "which sessions exist" and "what
 has fMRIPrep covered".
 
 A shared copy does not come with a catalog, because the catalog indexes one

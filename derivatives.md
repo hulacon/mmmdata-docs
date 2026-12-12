@@ -8,7 +8,9 @@ nav_order: 3
 # Derivatives & Preprocessing
 
 The derivative trees in the dataset, and what each one holds. Each tree's
-`dataset_description.json` records the pipeline and version. For which subjects
+`dataset_description.json` names the pipeline. Where a tree holds outputs of
+several releases (`stimuli_features/`) or of unreleased code (`prf/`), each
+file's own sidecar records the version or commit. For which subjects
 and sessions a tree covers, look in the tree or index the dataset
 ([Data Organization](data-organization.md#catalog-the-way-to-ask-what-exists)).
 

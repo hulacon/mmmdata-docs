@@ -26,7 +26,7 @@ nav_order: 1
 │   │   └── func/                 # localizer tasks
 │   ├── ses-04/ through ses-28/
 │   │   ├── fmap/
-│   │   ├── beh/                  # Behavioral files (TB2AFC)
+│   │   ├── beh/                  # Behavioral files (TB2AFC; trial-based sessions only)
 │   │   └── func/                 # TB or NAT memory tasks + events + physio
 │   ├── ses-28/                   # also anat/ (T1w) and dwi/
 │   ├── ses-29/
@@ -80,8 +80,9 @@ Functional task labels carry a phase prefix. The full set in use:
 | Final | `FINrecall` (beh), `FINretrieval`, `FINresting`, `FIN2AFC` (beh), `FINtimeline` (beh) |
 | Localizer | `prf`, `floc`, `tone`, `auditory`, `motor`, `fixation` |
 
-`TB2AFC`, `FINrecall`, `FIN2AFC` and `FINtimeline` appear only as `beh/` files — they have
-no BOLD runs. Dataset version 1.9.0 does not include transcripts of spoken recall
+`TB2AFC`, `FIN2AFC` and `FINtimeline` appear only as `beh/` files — they have
+no BOLD runs. `FINrecall` is the label for the ses-29 spoken free recall, which
+has no imaging. Dataset version 1.9.0 does not include transcripts of spoken recall
 (`NATretrieval` and `FINrecall`), so ses-29 holds only a README; see
 [What is not distributed](data-organization.md#what-is-not-distributed).
 

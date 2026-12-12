@@ -7,18 +7,17 @@ nav_order: 2
 
 # Functional Localizer Tasks
 
-Collected during ses-02, ses-03, and ses-30 (final session).
+Collected during ses-02, ses-03, and ses-30 (final session); one participant's fLoc runs were collected in ses-04.
 
 | BIDS task label | Description | Sessions | Runs |
 |-----------------|-------------|----------|------|
 | `task-prf` | Population receptive field mapping | ses-02, ses-03 | 3/session |
 | `task-floc` | Functional localizer (category-selective) | ses-02, ses-03, ses-04 | 3–6/session |
 | `task-auditory` | Auditory cortex localizer | first cohort: ses-02 or ses-03, and ses-30; regularised protocol: ses-02 and ses-03 | 1/session |
-| `task-tone` | Tonotopy mapping | ses-02, ses-03 | 1/session (a make-up run exists where an earlier session's run was aborted) |
+| `task-tone` | Tonotopy mapping | ses-02, ses-03 | 1/session (one participant has no tone run in the first localizer session and both runs in the second; one run was stopped early at 294 of 320 volumes) |
 | `task-motor` | Motor cortex localizer | first cohort: ses-30; regularised protocol: ses-02 and ses-03 | first cohort: 2; regularised: 1/session |
-| `task-fixation` | Fixation baseline | ses-30 | 1 |
+| `task-fixation` | Eye-tracking calibration (guided gaze) | ses-30 | 1 |
 
-These labels are expected to remain unchanged.
 
 ---
 
@@ -37,8 +36,7 @@ These labels are expected to remain unchanged.
   - **Wedgering** (exp 94): combination of rotating wedges and expanding/contracting rings
 - Acquisition order: [MWM] for ses-02, [WMW] for ses-03 (M = multibar, W = wedgering)
 - A total of 6 runs (3 multibar, 3 wedgering) collected across two localizer sessions
-- Stimuli filled a circular region with diameter 10.6°
-- A small semi-transparent fixation dot (0.2° × 0.2°) was present at center throughout
+- A small semi-transparent fixation dot was present at center throughout
 - Participants maintained fixation on a central dot that switched randomly between three colors (black, white, red) every 1–5 s and pressed a button at each color change
 - Stimulus frame rate: 15 Hz; pre-generated aperture matrices stored in MATLAB workspace
 
@@ -66,12 +64,12 @@ Per-subject run counts are not listed here; query the catalog (`inventory/catalo
 - Baseline condition: fixation
 - Behavioral task: oddball detection (scrambled image among category images)
 - 75 blocks per run (~300 s total)
-- 3–6 runs per session; sessions with 6 runs used two stimulus sets
+- 3–6 runs per session. Every run is a V2.0 oddball run presenting all ten subcategories (6 blocks each) and 15 baseline blocks. Sessions with 6 runs come from launching the program more than once, each run with its own block sequence
 - Code written in MATLAB/Psychtoolbox-3
 
 ### Experiment code
-- Original fLoc code: `sourcedata/shared/experiment_code/localizer/floc/` (Stigliani et al. V2.0, August 2015)
-- Updated version: `sourcedata/shared/experiment_code/localizer/floc_new/` (V3.0, August 2017; 12 stimuli per block)
+- Original fLoc code (what ran): `mmmsourcedata/shared/experiment_code/localizer/floc/` (Stigliani et al. V2.0, August 2015)
+- Updated version (not used for any run in the dataset): `mmmsourcedata/shared/experiment_code/localizer/floc_new/` (V3.0, August 2017; 12 stimuli per block)
 - Block-level timing in `.par` files; trial-level timing in detailed script files
 - BIDS `_events.tsv` files for fLoc are block-level
 - **Timing origin:** the fLoc program starts on a scanner pulse, shows a 12 s countdown (`et_run_fLoc.m`, `countDown = 12`; 8 TRs at 1.5 s), and only then starts the clock its trial times are logged on. BIDS onsets therefore equal the logged times **plus 12 s**; a run is 208 volumes = 12 s countdown + 300 s of blocks. The logged scanner-trigger pulses sit at a fixed phase of the task clock and cannot reveal this whole-TR offset — only a fit to the BOLD can (see `mmmdata/src/python/raw2bids_converters/floc_events.py`).
@@ -103,7 +101,7 @@ Per-subject run counts are not listed here; query the catalog (`inventory/catalo
   | `saccade` | saccade | look around for the duration of the task |
   | `rest` | rest | rest with eyes open |
 
-- The instruction wording above is the on-screen text of the program that produced every motor run. A second program (the PsychoPy Builder version) exists in the experiment code with **different** wording for the same six cues — notably a *silent* lip protrusion for `mouth` rather than a vocalized one — but no run in the dataset is attributable to it. No record says whether any cohort was given that wording verbally; treat `mouth` as vocalized, and see the caveat below.
+- The instruction wording above is the on-screen text of the program that produced every motor run. A second program (the PsychoPy Builder version) exists in the experiment code with **different** wording for the same six cues — notably a *silent* lip protrusion for `mouth` rather than a vocalized one — but no run in the dataset is attributable to it. No record says whether any cohort was given that wording verbally; treat `mouth` as vocalized.
 - **The block order is frozen.** The program shuffles the condition list under a hardcoded seed, so every run of every subject presents the identical 30-block sequence. Two runs in a session are not independent orderings, and order effects are perfectly confounded across subjects. Do not treat the sequence as randomised.
 - **Timing origin:** the program waits on the scanner sync key and resets its clock immediately afterwards — no countdown, no lead-in, no `launchScan`. The task clock is the scan clock, so onsets need no shift.
 - Run counts differ by cohort: the first cohort ran two runs in the final session (BOLD carries a `run` entity); under the regularised protocol motor moved to the localizer sessions at one run per session (BOLD carries **no** `run` entity, though the source CSV filename still numbers runs per subject). Query the catalog for what exists.
@@ -113,8 +111,6 @@ Per-subject run counts are not listed here; query the catalog (`inventory/catalo
 - **Hand-coded (this is what ran):** `mmmsourcedata/shared/experiment_code/final_cued_recall/final_cued_recall_localizers/localizers/motor/localizer_motor.py` — waits on the sync key, resets the clock, presents the seeded block list, and writes the `*_timing.csv` the converter reads.
 - PsychoPy Builder (**not** the version that ran): `mmmsourcedata/shared/experiment_code/localizer/other localizers/motor/motor.psyexp` and its generated `.py`. Neither writes a timing CSV, and the Builder condition list is drawn with replacement rather than seeded — do not read the design off it.
 - Converter: `mmmdata/src/python/raw2bids_converters/localizer_events.py` (`convert_motor`)
-
-(Other paths in this file still carry the pre-migration `sourcedata/` prefix; they now live under `mmmsourcedata/`.)
 
 ### Data inventory
 Per-subject run counts are not listed here; query the catalog (`inventory/catalog.duckdb`, see [Data Organization](data-organization.md)).
@@ -170,10 +166,10 @@ Per-subject run counts are not listed here; query the catalog (`inventory/catalo
 - 15 trials per run, 32 s each: a swept-tone WAV, then silence with a fixation dot to the 32 s boundary. The 32 s cycle is set by the program's trial timer, so the phase-encoding period is exactly 32 s
 - **No lead-in.** `leading_in_time = 8.0` is defined, but the call that uses it is commented out. The program waits on the scanner sync key, zeroes its clock there, and trial 1 starts at the trigger. 15 × 32 s = 480.0 s = 320 volumes × 1.5 s, so the design fills the acquisition exactly. The 12 s lead-out runs after the last trial, outside the acquisition
 - **Sweep duration and frequencies.** The WAVs are 28.01 s at 44.1 kHz. Every timing record logs the sweep lasting 25.74–25.77 s, which is 28.01 s × 44.1/48. So the tones were most likely played ~8.8 % fast, as in the auditory localizer: every frequency is ×1.088 the file's (~+1.5 semitones), and each sweep lasts ~25.75 s, followed by ~6.25 s of silence. A tonotopic analysis that maps response phase to frequency must use the presented frequencies and sweep time, not the file's
-- **Sweep direction** is chosen by the "Run #" the operator types at launch: 1 → `pure_tones_low_to_high_filtered.wav`, 2 → `pure_tones_high_to_low_filtered.wav`. Any other value raises an error. Operators entered 1 in the first localizer session and 2 in the second, so in practice **direction is a session-level property: ses-02 low-to-high, ses-03 high-to-low**. It is carried as a `direction` column in the events, so it survives concatenation across runs
+- **Sweep direction** is chosen by the "Run #" the operator types at launch: 1 → `pure_tones_low_to_high_filtered.wav`, 2 → `pure_tones_high_to_low_filtered.wav`. Any other value raises an error. Operators entered 1 for a participant's first tone run and 2 for the second, so under the usual schedule ses-02 is low-to-high and ses-03 high-to-low; where both runs fall in one session, that session holds both directions. **Take direction from each run's own record**, not from the session label: it is carried as a `direction` column in the events, so it survives concatenation across runs
 - The timing CSV is named `localizer_tone_subj#_sess#_run#_timing.csv` and written with no existence check, so a second run launched with the same fields **silently overwrites** the first run's record
 - Participants were told to close their eyes and focus on the tones
-- TR 1.5 s, 320 volumes per run
+- TR 1.5 s, 320 volumes per complete run (one run was stopped early at 294)
 
 ### Experiment code
 - `mmmsourcedata/shared/experiment_code/localizer/other localizers/tone?/localizer_tone.py` (the directory name really ends in `?`)
@@ -187,7 +183,7 @@ Per-subject run counts are not listed here; query the catalog (`inventory/catalo
 
 ## Fixation (task-fixation)
 
-Fixation baseline scan collected during ses-30 (final session). Participants maintained fixation on a central dot. One run per subject.
+Eye-tracking calibration run collected during ses-30 (final session). A 75 s video (`fixation_activity_15sec_instruction.mp4`) shows 15 s of instructions; for the next 60 s a fixation cross jumps between positions across the screen, and participants follow it with their eyes. 50 volumes at TR 1.5 s; one run per subject.
 
 Used as calibration data for gaze reconstruction from BOLD signal (PEER / DeepMReye).
 
