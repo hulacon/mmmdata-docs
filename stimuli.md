@@ -8,8 +8,10 @@ nav_order: 3
 # Stimuli
 
 This section describes the stimulus materials used in the MMMData experiment.
-Stimuli live in the BIDS root `stimuli/` directory and are referenced by
-`stim_file` paths in `_events.tsv` files.
+Stimuli live in the BIDS root `stimuli/` directory. Events files refer to them
+by identifier, not by path: image trials by `mmmId`, word trials by `word` and
+`voice`, film trials by `stimulus_id`. The tables in `stimuli/stimulus_registry/`
+map each identifier to its file.
 
 ## Overview
 
@@ -29,11 +31,12 @@ stimuli/
 │   ├── shared1000.csv             # Image index (mmmId, nsdId, cocoId)
 │   ├── nsd_stim_info.csv          # Full NSD stimulus metadata
 │   ├── coco_annotations.csv       # Per-image COCO metadata
-│   └── coco_captions.csv          # Per-caption file (5 per image)
+│   └── coco_captions.csv          # Per-caption file (5 per image; 6 for a few)
 ├── movies/                        # Movie stimuli for NAT encoding
 │   ├── movie_files/               # 60 trimmed .mov files
 │   ├── movie_cues/                # 60 recall cue images (.jpg)
 │   ├── movie_annotations/         # 62 hand-annotated event descriptions (.xlsx)
+│   ├── ses-19_encodes/            # Native 16:9 encodes of the two repeated films (see its README)
 │   ├── MMM_movies_Sheet1.csv      # Session-by-session movie schedule
 │   └── short_films_4_minutes.rtf  # Source notes and links
 ├── twp1000/                       # Auditory stimuli (spoken words)
@@ -60,7 +63,11 @@ definitions and provenance. See
 
 ## Stimulus Assignment
 
-Image–word pairings are **randomly assigned** per subject. Each subject's
-pairings are in the `TBencoding` events files, where every trial has its image
-(`mmmId`) and word (`word`). There is no fixed pairing file;
-assignment is determined at runtime by the PsychoPy experiment code.
+Image–word pairings were **drawn in advance for each subject** (a random
+shuffle seeded by the subject number) and stored in the task's trial-sequence
+file, which the PsychoPy code reads at run time. Six pairs (the "super
+repeats", `sharedId` = 1) are the same for every subject. Each word is spoken
+in one voice, the same for every subject, with 250 words per voice. The
+sequence file is not part of the dataset: each subject's pairings are in the
+`TBencoding` events files, where every trial has its image (`mmmId`), word
+(`word`) and voice (`voice`).

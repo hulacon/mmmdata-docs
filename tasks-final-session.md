@@ -11,7 +11,7 @@ nav_order: 5
 
 BIDS task label: `task-FINrecall` (`beh/` only; no imaging)
 
-- Outside the scanner behavioral task ~2 weeks after the last naturalistic task.
+- Outside the scanner behavioral task one to three weeks after the last naturalistic session.
 - Participants were asked to recall as many details as possible about the entire experiment.
 - Audio recordings (M4A) stored in `mmmsourcedata/sub-##/ses-29/audio/`, outside the BIDS tree.
 
