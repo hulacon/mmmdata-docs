@@ -68,15 +68,24 @@ belongs to and that tree's pipeline version. It is the intended answer to "which
 has fMRIPrep covered".
 
 A shared copy does not come with a catalog, because the catalog indexes one
-copy at one location. Build one with
-[duckbrain](https://github.com/hulacon/duckbrain) (under a minute):
+copy at one location. `mmmget`, in the
+[mmmdata](https://github.com/hulacon/mmmdata#installing) package, makes one for
+your copy the first time you use it and redoes it when the copy changes. It is
+kept in your own cache folder (`~/.cache/mmmdata`), so nothing is written into
+the dataset. Ask it through Python:
 
-```bash
-python -m duckbrain.catalog sweep --root <your copy of the dataset>
+```python
+import os
+os.environ["MMMDATA_BIDS_ROOT"] = "<your copy of the dataset>"
+
+import mmmget
+mmmget.files(dataset="raw", suffix="bold", ext=".nii.gz")   # a table, one row per file
+mmmget.files(dataset="fmriprep", subject="##", task="<label>")
+mmmget.runs(subject="##", task="<label>")                   # preprocessed runs, ready to load
 ```
 
-It is written to `inventory/` in the dataset. Lab members use the catalog in the
-working copy, which also covers QC state and declared expectations.
+Lab members use the catalog in the working copy, which also covers QC state and
+declared expectations.
 
 **Prefer a catalog query to any count written in these docs.** Numbers in
 prose go stale silently; this page deliberately does not quote subject
